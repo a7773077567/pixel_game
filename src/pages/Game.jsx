@@ -41,18 +41,29 @@ const Game = ({ userId, onFinish }) => {
     loadQuestions();
   }, []);
 
+  const [answersLog, setAnswersLog] = useState([]);
+
+  // ... (existing useEffect)
+
   const handleAnswer = (option) => {
     if (showResult) return;
     
     setSelectedOption(option);
     const currentQ = questions[currentIndex];
-    
-    // In real scenario, answer might be hidden (hashed) or checked on server.
-    // For now we assume we know the answer (api returns it for immediate feedback).
     const correct = option === currentQ.answer;
     
     setIsCorrect(correct);
     setShowResult(true);
+
+    // Record answer
+    const newLog = [...answersLog, {
+      question: currentQ.question,
+      userAnswer: option,
+      correctAnswer: currentQ.answer,
+      isCorrect: correct,
+      options: currentQ.options
+    }];
+    setAnswersLog(newLog);
 
     if (correct) {
       setScore(s => s + (100 / QUESTION_COUNT)); 
@@ -66,7 +77,10 @@ const Game = ({ userId, onFinish }) => {
           setSelectedOption(null);
           setIsCorrect(false);
       } else {
-          onFinish({ score: Math.round(score) });
+          onFinish({ 
+            score: Math.round(score),
+            answers: answersLog 
+          });
       }
   }
 

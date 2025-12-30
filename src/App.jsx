@@ -8,13 +8,17 @@ function App() {
   const [userId, setUserId] = useState('');
   const [finalScore, setFinalScore] = useState(0);
 
+  const [reviewData, setReviewData] = useState([]);
+
   const startGame = (id) => {
     setUserId(id);
     setGameState('game');
+    setReviewData([]); // Reset review data
   };
 
-  const finishGame = ({ score }) => {
+  const finishGame = ({ score, answers }) => {
     setFinalScore(score);
+    setReviewData(answers);
     setGameState('result');
   };
 
@@ -27,7 +31,7 @@ function App() {
     <div className="app">
       {gameState === 'home' && <Home onStart={startGame} />}
       {gameState === 'game' && <Game userId={userId} onFinish={finishGame} />}
-      {gameState === 'result' && <Result score={finalScore} userId={userId} onRestart={restartGame} />}
+      {gameState === 'result' && <Result score={finalScore} userId={userId} reviewData={reviewData} onRestart={restartGame} />}
     </div>
   );
 }
